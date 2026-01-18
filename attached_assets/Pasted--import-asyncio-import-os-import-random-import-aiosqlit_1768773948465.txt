@@ -1,0 +1,156 @@
+
+import asyncio
+import os
+import random
+import aiosqlite
+import io
+from datetime import datetime, timedelta
+from aiogram import Bot, Dispatcher, types, F
+from aiogram.filters import Command, CommandObject
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import StatesGroup, State
+from aiogram.fsm.storage.memory import MemoryStorage
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, Message, CallbackQuery, BufferedInputFile
+
+# --- Config ---
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+DB_NAME = "genz_v8.db"
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher(storage=MemoryStorage())
+
+# --- States ---
+class GZStates(StatesGroup):
+    waiting_sheet_paste = State()
+    waiting_coin_amt = State()
+    waiting_coin_username = State()
+    waiting_coin_proof = State()
+    waiting_withdraw_num = State()
+    waiting_withdraw_amt = State()
+    waiting_deposit_proof = State()
+    waiting_mail_custom = State()
+
+# --- Utility Functions ---
+async def get_db():
+    conn = await aiosqlite.connect(DB_NAME)
+    conn.row_factory = aiosqlite.Row
+    return conn
+
+async def get_admin(role):
+    async with await get_db() as db:
+        async with db.execute("SELECT cfg_value FROM admin_config WHERE cfg_key = ?", (f"admin_{role}_id",)) as c:
+            row = await c.fetchone()
+            return int(row[0]) if row and row[0] != '0' else None
+
+async def notify_admin(role, text, kb=None, document=None):
+    admin_id = await get_admin(role)
+    if admin_id:
+        try:
+            if document:
+                await bot.send_document(admin_id, document, caption=text, reply_markup=kb, parse_mode="HTML")
+            else:
+                await bot.send_message(admin_id, text, reply_markup=kb, parse_mode="HTML")
+        except Exception as e: print(f"Notify Error: {e}")
+
+def get_currency_info(lang):
+    # (Symbol, Rate to BDT)
+    return {'bn': ('৳', 1), 'en': ('$', 124), 'ur': ('Rs', 0.45), 'vi': ('₫', 0.005)}.get(lang, ('৳', 1))
+
+# --- Handlers ---
+@dp.message(Command("start"))
+async def cmd_start(message: Message):
+    # Registration & Language Selection
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🇧🇩 বাংলা", callback_data="setlang_bn"), InlineKeyboardButton(text="🇺🇸 English", callback_data="setlang_en")],
+        [InlineKeyboardButton(text="🇵🇰 اردو", callback_data="setlang_ur"), InlineKeyboardButton(text="🇻🇳 Tiếng Việt", callback_data="setlang_vi")]
+    ])
+    await message.answer("Select Language / ভাষা নির্বাচন করুন:", reply_markup=kb)
+
+@dp.callback_query(F.data.startswith("setlang_"))
+async def set_lang(call: CallbackQuery):
+    lang = call.data.split("_")[1]
+    async with await get_db() as db:
+        await db.execute("INSERT OR REPLACE INTO users (user_id, full_name, language) VALUES (?,?,?)", 
+                       (call.from_user.id, call.from_user.full_name, lang))
+        await db.commit()
+    await call.message.edit_text("✅ Welcome! / স্বাগতম!")
+
+# --- Spreadsheet Handler (a|b|c|d) ---
+@dp.message(GZStates.waiting_sheet_paste)
+async def handle_sheet_paste(message: Message, state: FSMContext):
+    data = await state.get_data()
+    raw_text = message.text
+    lines = raw_text.split('\n')
+    processed = []
+    
+    for line in lines:
+        parts = line.split('\t') # Tab detection
+        processed.append("|".join([p.strip() for p in parts]))
+    
+    txt_content = "\n".join(processed)
+    oid = f"FIL-{random.randint(100000, 999999)}"
+    filename = f"{message.from_user.id}_{oid}.txt"
+    
+    doc = BufferedInputFile(txt_content.encode(), filename=filename)
+    admin_msg = f"📄 <b>New Submission</b>\nOID: {oid}\nUser: {message.from_user.id}\nCat: {data['cat_id']}"
+    
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="Approve", callback_data=f"appr_{oid}"), InlineKeyboardButton(text="Reject", callback_data=f"reje_{oid}")]
+    ])
+    
+    await notify_admin("files", admin_msg, kb=kb, document=doc)
+    await message.answer(f"✅ Submitted! ID: {oid}")
+    await state.clear()
+
+# --- Coins System ---
+@dp.callback_query(F.data == "coins_start")
+async def coin_menu(call: CallbackQuery):
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="1,000", callback_data="coin_1000"), InlineKeyboardButton(text="10,000", callback_data="coin_10000")],
+        [InlineKeyboardButton(text="100,000", callback_data="coin_100000"), InlineKeyboardButton(text="1,000,000", callback_data="coin_1000000")],
+        [InlineKeyboardButton(text="More Options", callback_data="coin_more"), InlineKeyboardButton(text="Custom", callback_data="coin_custom")]
+    ])
+    await call.message.edit_text("💎 Select Amount / পরিমাণ নির্বাচন করুন:", reply_markup=kb)
+
+@dp.callback_query(F.data == "coin_custom")
+async def coin_custom(call: CallbackQuery, state: FSMContext):
+    await call.message.answer("⌨️ Enter amount / পরিমাণ লিখুন (Warning: No wrong numbers!):")
+    await state.set_state(GZStates.waiting_coin_amt)
+
+@dp.message(GZStates.waiting_coin_amt)
+async def process_coin_amt(message: Message, state: FSMContext):
+    await state.update_data(coin_amt=message.text)
+    # Fetch Daily Username from DB
+    target_user = "genzraiyaan" 
+    await message.answer(f"👤 Target Username: <code>{target_user}</code>\n📸 Now send screenshot:")
+    await state.set_state(GZStates.waiting_coin_proof)
+
+# --- Admin Controls ---
+@dp.message(Command("setadmin"))
+async def cmd_setadmin(message: Message, command: CommandObject):
+    if message.from_user.id != int(os.getenv("MASTER_ADMIN", 0)): return
+    role, aid = command.args.split()
+    async with await get_db() as db:
+        await db.execute("UPDATE admin_config SET cfg_value = ? WHERE cfg_key = ?", (aid, f"admin_{role}_id"))
+        await db.commit()
+    await message.answer(f"✅ Admin {role} set to {aid}")
+
+@dp.message(Command("approve"))
+async def cmd_approve(message: Message, command: CommandObject):
+    oid = command.args
+    async with await get_db() as db:
+        await db.execute("UPDATE orders SET status = 'approved' WHERE order_id = ?", (oid,))
+        # If it was a withdrawal, logic to deduct balance
+        await db.commit()
+    await message.answer(f"✅ Order {oid} Approved")
+
+# --- HSMail API automated logic (Snippet) ---
+async def buy_mail_api(product_id, qty):
+    api_key = "YOUR_API_KEY"
+    url = f"https://www.hsmail.shop/api/v1/place-order?product_id={product_id}&quantity={qty}&api_key={api_key}"
+    # async with aiohttp.ClientSession() as session:
+    #     async with session.get(url) as resp:
+    #         return await resp.json()
+    return {"success": True, "order_id": "HS-123"}
+
+if __name__ == "__main__":
+    asyncio.run(dp.start_polling(bot))
