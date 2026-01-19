@@ -24,8 +24,6 @@ FILE_ADMIN = ADMIN_IDS[0] if len(ADMIN_IDS) > 0 else 0
 WITHDRAW_ADMIN = ADMIN_IDS[1] if len(ADMIN_IDS) > 1 else FILE_ADMIN
 GENERAL_ADMIN = ADMIN_IDS[2] if len(ADMIN_IDS) > 2 else ADMIN_IDS[0]
 
-HSMAIL_API_KEY = os.getenv("HSMAIL_API_KEY", "")
-
 bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 dp = Dispatcher(storage=MemoryStorage())
 DB_NAME = "bot.db"
@@ -55,17 +53,16 @@ TEXTS = {
     "main_menu": {
         "send": {"bn": "📤 ফাইল / কয়েন পাঠান", "en": "📤 Send Files / Coins", "ur": "📤 فائلز / کوائنز بھیجیں", "vi": "📤 Gửi File / Coin"},
         "balance": {"bn": "💰 ব্যালেন্স", "en": "💰 Balance", "ur": "💰 بیلنس", "vi": "💰 Số dư"},
-        "buy": {"bn": "🛒 মেইল কিনুন", "en": "🛒 Buy Mail", "ur": "🛒 mua thư", "vi": "🛒 Mua Mail"},
+        "buy": {"bn": "🛒 মেইল কিনুন", "en": "🛒 Buy Mail", "ur": "🛒 میل خریدیں", "vi": "🛒 Mua Mail"},
         "deposit": {"bn": "➕ ডিপোজিট", "en": "➕ Deposit", "ur": "➕ ڈپازٹ", "vi": "➕ Nạp tiền"},
         "files": {"bn": "📁 আমার ফাইলসমূহ", "en": "📁 My Files", "ur": "📁 میری فائلیں", "vi": "📁 File của tôi"},
-        "stats": {"bn": "📊 পরিসংখ্যান", "en": "📊 Stats", "ur": "📊 اعداد و شمار", "vi": "📊 Thống kê"},
+        "rules": {"bn": "📜 রুলস", "en": "📜 Rules", "ur": "📜 اصول", "vi": "📜 Quy tắc"},
         "settings": {"bn": "⚙️ সেটিংস", "en": "⚙️ Settings", "ur": "⚙️ ترتیب", "vi": "⚙️ Cài đặt"}
     },
     "back": {"bn": "🔙 ব্যাক", "en": "🔙 Back", "ur": "🔙 واپس", "vi": "🔙 Quay lại"},
     "select_cat": {"bn": "📂 ক্যাটাগরি নির্বাচন করুন:", "en": "📂 Select Category:", "ur": "📂 زمرہ منتخب کریں:", "vi": "📂 Chọn danh mục:"},
     "select_sub": {"bn": "সাব-ক্যাটাগরি নির্বাচন করুন:", "en": "Select sub-category:", "ur": "سب زمرہ منتخب کریں:", "vi": "Chọn danh mục con:"},
     "insufficient": {"bn": "❌ পর্যাপ্ত ব্যালেন্স নেই!", "en": "❌ Insufficient balance!", "ur": "❌ ناکافی بیلنس!", "vi": "❌ Không đủ số dư!"},
-    "success": {"bn": "✅ সফল হয়েছে!", "en": "✅ Success!", "ur": "✅ کامیابی!", "vi": "✅ Thành công!"},
     "off_msg": {"bn": "❌ দুঃখিত, এটি আজ বন্ধ।", "en": "❌ Sorry, it's OFF today.", "ur": "❌ معذرت، آج یہ بند ہے۔", "vi": "❌ Xin lỗi, hôm nay nó đang TẮT."}
 }
 
@@ -92,8 +89,7 @@ async def get_user_data(user_id):
         cursor = await db.execute("SELECT language, balance, isAdmin FROM users WHERE id = ?", (user_id,))
         res = await cursor.fetchone()
         if not res:
-            # Default to Bengali
-            await db.execute("INSERT INTO users (id, language, balance) VALUES (?, 'bn', 0.0)", (user_id,))
+            await db.execute("INSERT INTO users (id, language, balance, pending_balance, rejected_balance) VALUES (?, 'bn', 0.0, 0.0, 0.0)", (user_id,))
             await db.commit()
             return 'bn', 0.0, user_id in ADMIN_IDS
         return res[0], res[1], (res[2] == 1 or user_id in ADMIN_IDS)
@@ -103,7 +99,7 @@ def get_main_kb(lang):
     kb = [
         [KeyboardButton(text=m["send"][lang]), KeyboardButton(text=m["balance"][lang])],
         [KeyboardButton(text=m["buy"][lang]), KeyboardButton(text=m["deposit"][lang])],
-        [KeyboardButton(text=m["files"][lang]), KeyboardButton(text=m["stats"][lang])],
+        [KeyboardButton(text=m["files"][lang]), KeyboardButton(text=m["rules"][lang])],
         [KeyboardButton(text=m["settings"][lang])]
     ]
     return ReplyKeyboardMarkup(keyboard=kb, resize_keyboard=True)
@@ -153,8 +149,7 @@ async def handle_cat(callback: types.CallbackQuery):
     async with await get_db() as db:
         cursor = await db.execute("SELECT name, status FROM categories WHERE id = ?", (cid,))
         cat = await cursor.fetchone()
-        if cat[1] == 'off':
-            return await callback.answer(TEXTS["off_msg"][lang], show_alert=True)
+        if cat[1] == 'off': return await callback.answer(TEXTS["off_msg"][lang], show_alert=True)
         cursor = await db.execute("SELECT id, name, status FROM subcategories WHERE category_id = ?", (cid,))
         subs = await cursor.fetchall()
     builder = InlineKeyboardMarkup(inline_keyboard=[])
@@ -170,33 +165,37 @@ async def show_balance(message: types.Message):
     async with await get_db() as db:
         cursor = await db.execute("SELECT pending_balance, rejected_balance FROM users WHERE id = ?", (message.from_user.id,))
         p_bal, r_bal = await cursor.fetchone()
-    
-    text = (f"💰 <b>Balance</b>\n\n"
+    text = (f"💰 <b>Balance Summary</b>\n\n"
             f"💵 Main: {bal} {curr}\n"
             f"⏳ Pending: {p_bal} {curr}\n"
             f"❌ Rejected: {r_bal} {curr}")
-    
-    kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="💸 Withdraw", callback_data="start_w")]
-    ])
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="💸 Withdraw", callback_data="start_w")]])
     await message.answer(text, reply_markup=kb)
 
 # --- Admin Section (Bangla) ---
 @dp.message(Command("admin"))
 async def admin_panel(message: types.Message):
     if message.from_user.id not in ADMIN_IDS: return
-    await message.answer("🛠 <b>এডমিন প্যানেল</b>\n\n/setrate [id] [on/off]\n/addbal [user_id] [amt]\n/deduct [user_id] [amt]\n/stats\n/broadcast")
+    await message.answer(
+        "🛠 <b>এডমিন কন্ট্রোল প্যানেল</b>\n\n"
+        "/setrate [cat_id] [on/off] - ক্যাটাগরি চালু/বন্ধ করুন\n"
+        "/addbal [user_id] [amount] - ব্যালেন্স যোগ করুন\n"
+        "/deduct [user_id] [amount] - ব্যালেন্স কাটুন\n"
+        "/stats - বর্তমান রিপোর্ট\n"
+        "/broadcast - সবার কাছে মেসেজ পাঠান"
+    )
 
 @dp.message(Command("termux"))
 async def termux_guide(message: types.Message):
     guide = (
         "📲 <b>Termux Setup Guide:</b>\n\n"
-        "1. <code>pkg update && pkg upgrade</code>\n"
-        "2. <code>pkg install python nodejs git</code>\n"
-        "3. <code>git clone [repo_url] && cd [repo]</code>\n"
-        "4. <code>pip install aiogram aiosqlite pandas python-dotenv aiohttp aiofiles</code>\n"
-        "5. <code>python main.py</code>\n\n"
-        "Enjoy! 🚀"
+        "1. Install Termux.\n"
+        "2. <code>pkg update && pkg upgrade</code>\n"
+        "3. <code>pkg install python nodejs git</code>\n"
+        "4. <code>git clone [repo_url] && cd [repo]</code>\n"
+        "5. <code>pip install aiogram aiosqlite pandas python-dotenv aiohttp aiofiles</code>\n"
+        "6. <code>python main.py</code>\n\n"
+        "Your bot is now mobile-ready! 🚀"
     )
     await message.answer(guide)
 
