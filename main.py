@@ -30,6 +30,45 @@ bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTM
 dp = Dispatcher(storage=MemoryStorage())
 DB_NAME = "bot.db"
 
+# --- Translations & Currencies ---
+LANGUAGES = {
+    'bn': '🇧🇩 বাংলা',
+    'en': '🇺🇸 English',
+    'ur': '🇵🇰 اردو',
+    'vi': '🇻🇳 Tiếng Việt'
+}
+
+CURRENCIES = {
+    'bn': '৳',
+    'en': '$',
+    'ur': '₨',
+    'vi': '₫'
+}
+
+TEXTS = {
+    "welcome": {
+        "bn": "🌟 স্বাগতম! ফাইল শেয়ার করে আয় করুন 💰",
+        "en": "🌟 Welcome! Earn by sharing files 💰",
+        "ur": "🌟 خوش آمدید! فائل شیئر کرکے کمائیں 💰",
+        "vi": "🌟 Chào mừng! Kiếm tiền bằng cách chia sẻ file 💰"
+    },
+    "main_menu": {
+        "send": {"bn": "📤 ফাইল / কয়েন পাঠান", "en": "📤 Send Files / Coins", "ur": "📤 فائلز / کوائنز بھیجیں", "vi": "📤 Gửi File / Coin"},
+        "balance": {"bn": "💰 ব্যালেন্স", "en": "💰 Balance", "ur": "💰 بیلنس", "vi": "💰 Số dư"},
+        "buy": {"bn": "🛒 মেইল কিনুন", "en": "🛒 Buy Mail", "ur": "🛒 mua thư", "vi": "🛒 Mua Mail"},
+        "deposit": {"bn": "➕ ডিপোজিট", "en": "➕ Deposit", "ur": "➕ ڈپازٹ", "vi": "➕ Nạp tiền"},
+        "files": {"bn": "📁 আমার ফাইলসমূহ", "en": "📁 My Files", "ur": "📁 میری فائلیں", "vi": "📁 File của tôi"},
+        "stats": {"bn": "📊 পরিসংখ্যান", "en": "📊 Stats", "ur": "📊 اعداد و شمار", "vi": "📊 Thống kê"},
+        "settings": {"bn": "⚙️ সেটিংস", "en": "⚙️ Settings", "ur": "⚙️ ترتیب", "vi": "⚙️ Cài đặt"}
+    },
+    "back": {"bn": "🔙 ব্যাক", "en": "🔙 Back", "ur": "🔙 واپس", "vi": "🔙 Quay lại"},
+    "select_cat": {"bn": "📂 ক্যাটাগরি নির্বাচন করুন:", "en": "📂 Select Category:", "ur": "📂 زمرہ منتخب کریں:", "vi": "📂 Chọn danh mục:"},
+    "select_sub": {"bn": "সাব-ক্যাটাগরি নির্বাচন করুন:", "en": "Select sub-category:", "ur": "سب زمرہ منتخب کریں:", "vi": "Chọn danh mục con:"},
+    "insufficient": {"bn": "❌ পর্যাপ্ত ব্যালেন্স নেই!", "en": "❌ Insufficient balance!", "ur": "❌ ناکافی بیلنس!", "vi": "❌ Không đủ số dư!"},
+    "success": {"bn": "✅ সফল হয়েছে!", "en": "✅ Success!", "ur": "✅ کامیابی!", "vi": "✅ Thành công!"},
+    "off_msg": {"bn": "❌ দুঃখিত, এটি আজ বন্ধ।", "en": "❌ Sorry, it's OFF today.", "ur": "❌ معذرت، آج یہ بند ہے۔", "vi": "❌ Xin lỗi, hôm nay nó đang TẮT."}
+}
+
 class States(StatesGroup):
     waiting_file = State()
     waiting_withdraw_number = State()
@@ -48,86 +87,56 @@ def generate_order_id(prefix):
 async def get_db():
     return await aiosqlite.connect(DB_NAME)
 
-def get_main_menu():
+async def get_user_data(user_id):
+    async with await get_db() as db:
+        cursor = await db.execute("SELECT language, balance, isAdmin FROM users WHERE id = ?", (user_id,))
+        res = await cursor.fetchone()
+        if not res:
+            # Default to Bengali
+            await db.execute("INSERT INTO users (id, language, balance) VALUES (?, 'bn', 0.0)", (user_id,))
+            await db.commit()
+            return 'bn', 0.0, user_id in ADMIN_IDS
+        return res[0], res[1], (res[2] == 1 or user_id in ADMIN_IDS)
+
+def get_main_kb(lang):
+    m = TEXTS["main_menu"]
     kb = [
-        [KeyboardButton(text="📤 Send Files / Coins"), KeyboardButton(text="💰 Balance")],
-        [KeyboardButton(text="🛒 Buy Mail"), KeyboardButton(text="➕ Deposit")],
-        [KeyboardButton(text="📁 My Files"), KeyboardButton(text="📊 My Stats")],
-        [KeyboardButton(text="⚙️ Settings")]
+        [KeyboardButton(text=m["send"][lang]), KeyboardButton(text=m["balance"][lang])],
+        [KeyboardButton(text=m["buy"][lang]), KeyboardButton(text=m["deposit"][lang])],
+        [KeyboardButton(text=m["files"][lang]), KeyboardButton(text=m["stats"][lang])],
+        [KeyboardButton(text=m["settings"][lang])]
     ]
     return ReplyKeyboardMarkup(keyboard=kb, resize_keyboard=True)
 
 @dp.message(Command("start"))
 async def cmd_start(message: types.Message):
+    lang, _, _ = await get_user_data(message.from_user.id)
+    if message.from_user.id in ADMIN_IDS:
+        lang = 'bn'
+        async with await get_db() as db:
+            await db.execute("UPDATE users SET language = 'bn', isAdmin = 1 WHERE id = ?", (message.from_user.id,))
+            await db.commit()
+    await message.answer(TEXTS["welcome"][lang], reply_markup=get_main_kb(lang))
+
+@dp.message(F.text.in_([TEXTS["main_menu"]["settings"][l] for l in LANGUAGES]))
+async def settings_menu(message: types.Message):
+    builder = InlineKeyboardMarkup(inline_keyboard=[])
+    for l_code, l_name in LANGUAGES.items():
+        builder.inline_keyboard.append([InlineKeyboardButton(text=l_name, callback_data=f"setlang_{l_code}")])
+    await message.answer("🌐 Select Language / ভাষা নির্বাচন করুন:", reply_markup=builder)
+
+@dp.callback_query(F.data.startswith("setlang_"))
+async def set_language(callback: types.CallbackQuery):
+    l_code = callback.data.split("_")[1]
     async with await get_db() as db:
-        await db.execute("INSERT OR IGNORE INTO users (id, username) VALUES (?, ?)", (message.from_user.id, message.from_user.username))
+        await db.execute("UPDATE users SET language = ? WHERE id = ?", (l_code, callback.from_user.id))
         await db.commit()
-    await message.answer("🌟 Welcome! Earn by sharing files 💰", reply_markup=get_main_menu())
+    await callback.message.answer(f"✅ Language set to: {LANGUAGES[l_code]}", reply_markup=get_main_kb(l_code))
+    await callback.answer()
 
-# --- Admin Section ---
-@dp.message(Command("admin"))
-async def admin_menu(message: types.Message):
-    if message.from_user.id not in ADMIN_IDS: return
-    await message.answer(
-        "🛠 <b>Admin Panel</b>\n\n"
-        "/setrate [cat_id] [on/off]\n"
-        "/deduct [user_id] [amount]\n"
-        "/addbal [user_id] [amount]\n"
-        "/setcoinuser [username]\n"
-        "/broadcast\n"
-        "/stats"
-    )
-
-@dp.message(Command("setrate"))
-async def admin_setrate(message: types.Message):
-    if message.from_user.id not in ADMIN_IDS: return
-    args = message.text.split()
-    if len(args) < 3: return await message.answer("Usage: /setrate [id] [on/off]")
-    async with await get_db() as db:
-        await db.execute("UPDATE categories SET status = ? WHERE id = ?", (args[2].lower(), args[1]))
-        await db.commit()
-    await message.answer(f"✅ Category {args[1]} set to {args[2]}")
-
-@dp.message(Command("addbal"))
-async def admin_add_bal(message: types.Message):
-    if message.from_user.id not in ADMIN_IDS: return
-    args = message.text.split()
-    if len(args) < 3: return await message.answer("Usage: /addbal [user_id] [amount]")
-    async with await get_db() as db:
-        await db.execute("UPDATE users SET balance = balance + ? WHERE id = ?", (float(args[2]), args[1]))
-        await db.commit()
-    await message.answer(f"✅ Added {args[2]} to User {args[1]}")
-
-@dp.message(Command("stats"))
-async def admin_stats(message: types.Message):
-    if message.from_user.id not in ADMIN_IDS: return
-    async with await get_db() as db:
-        cursor = await db.execute("SELECT COUNT(*) FROM users")
-        u_count = (await cursor.fetchone())[0]
-        cursor = await db.execute("SELECT SUM(balance) FROM users")
-        total_bal = (await cursor.fetchone())[0] or 0
-    await message.answer(f"📊 <b>Bot Stats</b>\n\nUsers: {u_count}\nTotal Main Balance: {total_bal} ৳")
-
-@dp.message(Command("broadcast"))
-async def admin_broadcast(message: types.Message, state: FSMContext):
-    if message.from_user.id not in ADMIN_IDS: return
-    await state.set_state(States.waiting_broadcast)
-    await message.answer("Enter broadcast message:")
-
-@dp.message(States.waiting_broadcast)
-async def process_broadcast(message: types.Message, state: FSMContext):
-    async with await get_db() as db:
-        cursor = await db.execute("SELECT id FROM users")
-        users = await cursor.fetchall()
-    for u in users:
-        try: await bot.send_message(u[0], f"📢 <b>ADMIN NOTICE</b>\n\n{message.text}")
-        except: continue
-    await message.answer("✅ Broadcast complete.")
-    await state.clear()
-
-# --- User: Submission Flow ---
-@dp.message(F.text == "📤 Send Files / Coins")
+@dp.message(F.text.in_([TEXTS["main_menu"]["send"][l] for l in LANGUAGES]))
 async def show_cats(message: types.Message):
+    lang, _, _ = await get_user_data(message.from_user.id)
     async with await get_db() as db:
         cursor = await db.execute("SELECT id, name, status FROM categories")
         cats = await cursor.fetchall()
@@ -135,121 +144,61 @@ async def show_cats(message: types.Message):
     for cid, name, status in cats:
         text = f"{name} {'(OFF)' if status == 'off' else ''}"
         builder.inline_keyboard.append([InlineKeyboardButton(text=text, callback_data=f"cat_{cid}")])
-    await message.answer("📂 Select Category:", reply_markup=builder)
+    await message.answer(TEXTS["select_cat"][lang], reply_markup=builder)
 
 @dp.callback_query(F.data.startswith("cat_"))
 async def handle_cat(callback: types.CallbackQuery):
+    lang, _, _ = await get_user_data(callback.from_user.id)
     cid = int(callback.data.split("_")[1])
     async with await get_db() as db:
         cursor = await db.execute("SELECT name, status FROM categories WHERE id = ?", (cid,))
         cat = await cursor.fetchone()
-        if cat[1] == 'off': return await callback.answer("❌ Category is OFF.", show_alert=True)
+        if cat[1] == 'off':
+            return await callback.answer(TEXTS["off_msg"][lang], show_alert=True)
         cursor = await db.execute("SELECT id, name, status FROM subcategories WHERE category_id = ?", (cid,))
         subs = await cursor.fetchall()
     builder = InlineKeyboardMarkup(inline_keyboard=[])
     for sid, name, status in subs:
         builder.inline_keyboard.append([InlineKeyboardButton(text=f"{name} {'(OFF)' if status == 'off' else ''}", callback_data=f"sub_{sid}")])
-    builder.inline_keyboard.append([InlineKeyboardButton(text="🔙 Back", callback_data="back_cats")])
-    await callback.message.edit_text(f"Select sub-category for {cat[0]}:", reply_markup=builder)
+    builder.inline_keyboard.append([InlineKeyboardButton(text=TEXTS["back"][lang], callback_data="back_cats")])
+    await callback.message.edit_text(TEXTS["select_sub"][lang], reply_markup=builder)
 
-@dp.callback_query(F.data.startswith("sub_"))
-async def handle_sub(callback: types.CallbackQuery, state: FSMContext):
-    sid = int(callback.data.split("_")[1])
-    async with await get_db() as db:
-        cursor = await db.execute("SELECT s.name, s.status, c.name FROM subcategories s JOIN categories c ON s.category_id = c.id WHERE s.id = ?", (sid,))
-        sname, status, cname = await cursor.fetchone()
-        if status == 'off': return await callback.answer("❌ OFF today.", show_alert=True)
-    await state.update_data(mcat=cname, scat=sname)
-    if cname == 'Coins':
-        kb = InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="1K", callback_data="cq_1000"), InlineKeyboardButton(text="10K", callback_data="cq_10000")],
-            [InlineKeyboardButton(text="100K", callback_data="cq_100000"), InlineKeyboardButton(text="1M", callback_data="cq_1000000")],
-            [InlineKeyboardButton(text="Custom", callback_data="cq_custom")]
-        ])
-        await callback.message.edit_text("💰 Select Quantity (Careful with numbers!):", reply_markup=kb)
-    else:
-        await state.set_state(States.waiting_file)
-        await callback.message.edit_text(f"📤 Selected: {sname}\n\nPaste data or upload file:")
-
-@dp.message(States.waiting_file)
-async def process_file(message: types.Message, state: FSMContext):
-    data = await state.get_data()
-    oid = generate_order_id("FILE")
-    content = message.text if message.text else "File Attachment"
-    async with await get_db() as db:
-        await db.execute("INSERT INTO file_orders (id, user_id, main_cat, sub_cat, content) VALUES (?, ?, ?, ?, ?)", (oid, message.from_user.id, data['mcat'], data['scat'], content))
-        await db.commit()
-    await state.clear()
-    await message.answer(f"✅ Submitted! ID: <code>{oid}</code>")
-    admin_kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Approve", callback_data=f"fapr_{oid}"), InlineKeyboardButton(text="Reject", callback_data=f"frej_{oid}")]])
-    await bot.send_message(FILE_ADMIN, f"🆕 FILE: {oid}\nUser: {message.from_user.id}\nCat: {data['mcat']} > {data['scat']}\n\n{content}", reply_markup=admin_kb)
-
-# --- User: Balance & Withdraw ---
-@dp.message(F.text == "💰 Balance")
+@dp.message(F.text.in_([TEXTS["main_menu"]["balance"][l] for l in LANGUAGES]))
 async def show_balance(message: types.Message):
+    lang, bal, _ = await get_user_data(message.from_user.id)
+    curr = CURRENCIES.get(lang, '৳')
     async with await get_db() as db:
-        cursor = await db.execute("SELECT balance, pending_balance, rejected_balance FROM users WHERE id = ?", (message.from_user.id,))
-        res = await cursor.fetchone()
-    text = (f"💰 <b>Balance Summary</b>\n\n"
-            f"💵 Main: {res[0]} ৳\n"
-            f"⏳ Pending: {res[1]} ৳\n"
-            f"❌ Rejected: {res[2]} ৳")
-    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="💸 Withdraw", callback_data="start_w")]])
+        cursor = await db.execute("SELECT pending_balance, rejected_balance FROM users WHERE id = ?", (message.from_user.id,))
+        p_bal, r_bal = await cursor.fetchone()
+    
+    text = (f"💰 <b>Balance</b>\n\n"
+            f"💵 Main: {bal} {curr}\n"
+            f"⏳ Pending: {p_bal} {curr}\n"
+            f"❌ Rejected: {r_bal} {curr}")
+    
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="💸 Withdraw", callback_data="start_w")]
+    ])
     await message.answer(text, reply_markup=kb)
 
-@dp.callback_query(F.data == "start_w")
-async def w_start(callback: types.CallbackQuery, state: FSMContext):
-    await state.set_state(States.waiting_withdraw_number)
-    await callback.message.answer("Enter withdrawal number:")
+# --- Admin Section (Bangla) ---
+@dp.message(Command("admin"))
+async def admin_panel(message: types.Message):
+    if message.from_user.id not in ADMIN_IDS: return
+    await message.answer("🛠 <b>এডমিন প্যানেল</b>\n\n/setrate [id] [on/off]\n/addbal [user_id] [amt]\n/deduct [user_id] [amt]\n/stats\n/broadcast")
 
-@dp.message(States.waiting_withdraw_number)
-async def w_num(message: types.Message, state: FSMContext):
-    await state.update_data(num=message.text)
-    await state.set_state(States.waiting_withdraw_amount)
-    await message.answer("Enter amount (Min 50 ৳):")
-
-@dp.message(States.waiting_withdraw_amount)
-async def w_amt(message: types.Message, state: FSMContext):
-    try:
-        amt = float(message.text)
-        if amt < 50: return await message.answer("❌ Min 50 ৳")
-        data = await state.get_data()
-        async with await get_db() as db:
-            cursor = await db.execute("SELECT balance FROM users WHERE id = ?", (message.from_user.id,))
-            bal = (await cursor.fetchone())[0]
-            if bal < amt: return await message.answer("❌ Insufficient balance!")
-            oid = generate_order_id("WDR")
-            await db.execute("UPDATE users SET balance = balance - ? WHERE id = ?", (amt, message.from_user.id))
-            await db.execute("INSERT INTO withdraw_orders (id, user_id, number, amount) VALUES (?, ?, ?, ?)", (oid, message.from_user.id, data['num'], amt))
-            await db.commit()
-        await message.answer(f"✅ Request Sent! ID: {oid}")
-        admin_kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Approve", callback_data=f"wapr_{oid}"), InlineKeyboardButton(text="Reject", callback_data=f"wrej_{oid}")]])
-        await bot.send_message(WITHDRAW_ADMIN, f"💸 WITHDRAW: {oid}\nUser: {message.from_user.id}\nAmt: {amt}\nNum: {data['num']}", reply_markup=admin_kb)
-        await state.clear()
-    except: await message.answer("❌ Invalid amount.")
-
-@dp.callback_query(F.data.startswith("wapr_"))
-async def w_approve(callback: types.CallbackQuery):
-    oid = callback.data.split("_")[1]
-    async with await get_db() as db:
-        cursor = await db.execute("SELECT user_id, amount FROM withdraw_orders WHERE id = ?", (oid,))
-        row = await cursor.fetchone()
-        if row:
-            await db.execute("UPDATE withdraw_orders SET status = 'approved' WHERE id = ?", (oid,))
-            await db.commit()
-            await bot.send_message(row[0], f"✅ Withdrawal {oid} Approved!")
-    await callback.message.edit_text(f"✅ Approved {oid}")
-
-# --- User: My Files ---
-@dp.message(F.text == "📁 My Files")
-async def my_files(message: types.Message):
-    async with await get_db() as db:
-        cursor = await db.execute("SELECT id, status, scat FROM (SELECT id, status, sub_cat as scat, created_at FROM file_orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 5)", (message.from_user.id,))
-        orders = await cursor.fetchall()
-    builder = InlineKeyboardMarkup(inline_keyboard=[])
-    for oid, status, scat in orders:
-        builder.inline_keyboard.append([InlineKeyboardButton(text=f"{oid} | {status.upper()} | {scat}", callback_data=f"view_{oid}")])
-    await message.answer("📁 <b>Recent File Submissions:</b>", reply_markup=builder)
+@dp.message(Command("termux"))
+async def termux_guide(message: types.Message):
+    guide = (
+        "📲 <b>Termux Setup Guide:</b>\n\n"
+        "1. <code>pkg update && pkg upgrade</code>\n"
+        "2. <code>pkg install python nodejs git</code>\n"
+        "3. <code>git clone [repo_url] && cd [repo]</code>\n"
+        "4. <code>pip install aiogram aiosqlite pandas python-dotenv aiohttp aiofiles</code>\n"
+        "5. <code>python main.py</code>\n\n"
+        "Enjoy! 🚀"
+    )
+    await message.answer(guide)
 
 async def main():
     await dp.start_polling(bot)
