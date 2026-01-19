@@ -1,0 +1,11 @@
+[project]
+name = "repl-nix-workspace"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.12"
+dependencies = [
+    "aiogram>=3.24.0",
+    "aiosqlite>=0.22.1",
+    "pandas>=2.3.3",
+    "python-dotenv>=1.2.1",
+]
