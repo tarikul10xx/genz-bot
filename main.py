@@ -50,7 +50,6 @@ TEXTS = {
         "ur": "🔙 واپس",
         "vi": "🔙 Quay lại"
     },
-
     "report_message": {
         "bn": "রিপোর্ট নাম: {name}\nরিপোর্ট এর পার্সেন্টিজ: {percent}।\nএকটু পরেই আপনাদের ব্যালেন্স এ টাকা যোগ হবে।",
         "en": "Report Name: {name}\nReport Percentage: {percent}.\nYour balance will be added soon.",
@@ -61,7 +60,7 @@ TEXTS = {
         "bn": "রিপোর্টের নাম লিখুন (যেমন: Pc Clone 1000x)",
         "en": "Enter report name (e.g., Pc Clone 1000x)",
         "vi": "Nhập tên báo cáo (ví dụ: Pc Clone 1000x)",
-        "ur": "رپورٹ کا নাম درج کریں (مثال: Pc Clone 1000x)"
+        "ur": "رپورٹ کا نام درج کریں (مثال: Pc Clone 1000x)"
     },
     "enter_report_percentage": {
         "bn": "রিপোর্টের পার্সেন্টিজ লিখুন (যেমন: 80%)",
@@ -138,13 +137,13 @@ TEXTS = {
     "rules": {
         "bn": ("📜 রুলস + ভিডিও দেখুন"),
         "en": ("📜 Rules + Watch Video"),
-        "ur": ("📜 قواعد + ویڈیو دیکھیں"),
+        "ur": ("📜 قواعد + ভিডিও دیکھیں"),
         "vi": ("📜 Quy tắc + Xem Video")
     },
     "rules_menu": {
         "bn": "📜 রুলস + ভিডিও দেখুন",
         "en": "📜 Rules + Watch Video",
-        "ur": "📜 قواعد + ویڈیو دیکھیں",
+        "ur": "📜 قواعد + ভিডিও دیکھیں",
         "vi": "📜 Quy tắc + Xem Video"
     },
     "rules_title": {
@@ -162,7 +161,7 @@ TEXTS = {
     "rule_wrong_category": {
         "bn": "• ভুল ক্যাটাগরি/সাব-ক্যাটাগরিতে ফাইল দিলে রিজেক্ট হবে",
         "en": "• Submitting in wrong category/sub-category will be rejected",
-        "ur": "• غلط کیٹیگری/سب کیٹیگری میں فائل جمع کرانے پر مسترد ہو جائے گی",
+        "ur": "• غلط کیٹیگری/سب کیٹیگری میں ফাইল جمع کرانے پر مسترد ہو جائے گی",
         "vi": "• Gửi vào danh mục/phân mục sai sẽ bị từ chối"
     },
     "rule_duplicate_spam": {
@@ -180,7 +179,7 @@ TEXTS = {
     "video_guide_title": {
         "bn": "ভিডিও গাইড:",
         "en": "Video Guide:",
-        "ur": "ویڈیو گائیڈ:",
+        "ur": "ویڈیو গাইড:",
         "vi": "Hướng dẫn video:"
     },
     "video_guide_link_text": {
@@ -195,8 +194,6 @@ TEXTS = {
         "ur": "اگر کوئی مسئلہ ہو تو سپورٹ ٹیم سے رابطہ کریں۔",
         "vi": "Nếu gặp vấn đề, hãy liên hệ Đội ngũ Hỗ trợ."
     },
-
-
     "help_menu": {
         "bn": "হেল্প",
         "en": "Help",
@@ -233,8 +230,6 @@ TEXTS = {
         "ur": "← مین مینو پر واپس",
         "vi": "← Quay lại Menu Chính"
     },
-
-
     "language_changed": {
         "bn": "✅ তোমার সোনার বাংলা হয়েছে!",
         "en": "✅ Language changed successfully!",
@@ -250,7 +245,7 @@ TEXTS = {
     "rate": {
         "bn": "💱 রেট",
         "en": "💱 Rate",
-        "ur": "💱 ریٹ",
+        "ur": "💱 ریট",
         "vi": "💱 Tỷ giá"
     },
     "referral": {
@@ -286,7 +281,7 @@ TEXTS = {
     "main_facebook": {
         "bn": "📘 ফেসবুক",
         "en": "📘 Facebook",
-        "ur": "📘 فیس بک",
+        "ur": "📘 ফیس بک",
         "vi": "📘 Facebook"
     },
     "main_instagram": {
@@ -316,7 +311,7 @@ TEXTS = {
     "sub_webmail": {
         "bn": "ওয়েবমেইল",
         "en": "Webmail",
-        "ur": "ویব میل",
+        "ur": "ویب میل",
         "vi": "Webmail"
     },
     "sub_anymail": {
@@ -358,13 +353,13 @@ TEXTS = {
     "sub_instagram_cookies": {
         "bn": "ইনস্টাগ্রাম কুকিজ",
         "en": "Instagram Cookies",
-        "ur": "انস্টাগ্রাম কোকিজ",
+        "ur": "انسٹাگرام کوکیز",
         "vi": "Instagram Cookies"
     },
     "sub_instagram_2fa": {
         "bn": "ইনস্টাগ্রাম ২এফএ",
         "en": "Instagram 2FA",
-        "ur": "انسٹاگرام 2FA",
+        "ur": "انسٹাگرام 2FA",
         "vi": "Instagram 2FA"
     },
     "sub_niva_coin": {
@@ -382,7 +377,7 @@ TEXTS = {
     "sub_topfollow": {
         "bn": "টপফলো",
         "en": "Topfollow",
-        "ur": "ٹاپ فالو",
+        "ur": "টপ ফলো",
         "vi": "Topfollow"
     },
     "sub_nitra_coin": {
@@ -400,7 +395,7 @@ TEXTS = {
     "sub_gmail_files": {
         "bn": "জিমেইল ফাইলস",
         "en": "Gmail Files",
-        "ur": "جی میل فائلز",
+        "ur": "جی میل ফাইলস",
         "vi": "Gmail Files"
     },
     "sub_random_gmail": {
@@ -412,7 +407,7 @@ TEXTS = {
     "sub_other_files": {
         "bn": "অন্যান্য ফাইল",
         "en": "Other Files",
-        "ur": "دیگر فائلیں",
+        "ur": "دیگر ফাইলیں",
         "vi": "File khác"
     },
     "pc_clone_1000x": {
@@ -428,9 +423,9 @@ TEXTS = {
         "vi": "6155/56x Cookies"
     },
     "send_files": {
-        "bn": "📤 ফাইল / কয়েন পাঠান",
+        "bn": "📤 ফাইল / কয়েন পাঠান",
         "en": "📤 Send Files / Coins",
-        "ur": "📤 فائلز / کوائنز بھیجیں",
+        "ur": "📤 ফাইলজ / কোয়াইনস بھیجیں",
         "vi": "📤 Gửi File / Coin"
     },
     "today_rate": {
@@ -454,7 +449,7 @@ TEXTS = {
     "settings": {
         "bn": "⚙️ সেটিংস",
         "en": "⚙️ Settings",
-        "ur": "⚙️ سیٹنگز",
+        "ur": "⚙️ ترتیبات",
         "vi": "⚙️ Cài đặt"
     },
     "withdraw_method": {
@@ -496,7 +491,7 @@ TEXTS = {
     "strong_password": {
         "bn": "স্ট্রং পাসওয়ার্ড:",
         "en": "Strong Password:",
-        "ur": "مضبوط پاس ورڈ:",
+        "ur": "مضبوط পাস ورڈ:",
         "vi": "Mật khẩu mạnh:"
     },
     "create_gmail_instruction": {
@@ -526,7 +521,7 @@ TEXTS = {
     "send_file_prompt": {
         "bn": "📂 এখন আপনার ফাইল পাঠান।",
         "en": "📂 Now send your file.",
-        "ur": "📂 اب اپنی فائل بھیجیں۔",
+        "ur": "📂 اب اپنی ফাইল بھیجیں۔",
         "vi": "📂 Bây giờ gửi file của bạn."
     },
     "coin_user_prompt": {
@@ -550,7 +545,7 @@ TEXTS = {
     "file_received": {
         "bn": "✅ ফাইল গৃহীত হয়েছে!",
         "en": "✅ File received!",
-        "ur": "✅ فائل موصول ہوئی!",
+        "ur": "✅ ফাইল موصول ہوئی!",
         "vi": "✅ Đã nhận file!"
     },
     "order_id_label": {
@@ -614,7 +609,7 @@ TEXTS = {
         "vi": "📋 Sao chép Order ID"
     },
     "main_menu": {
-        "send": {"bn": "📤 ফাইল / কয়েন পাঠান", "en": "📤 Send Files / Coins", "ur": "📤 فائلز / کوائنز بھیجیں", "vi": "📤 Gửi File / Coin"},
+        "send": {"bn": "📤 ফাইল / কয়েন পাঠান", "en": "📤 Send Files / Coins", "ur": "📤 ফাইলজ / কোয়াইনস بھیجیں", "vi": "📤 Gửi File / Coin"},
         "balance": {"bn": "💰 ব্যালেন্স", "en": "💰 Balance", "ur": "💰 بیلنس", "vi": "💰 Số dư"},
         "buy": {"bn": "🛒 মেইল কিনুন", "en": "🛒 Buy Mail", "ur": "🛒 میل خریدیں", "vi": "🛒 Mua Mail"},
         "deposit": {"bn": "➕ ডিপোজিট", "en": "➕ Deposit", "ur": "➕ ڈپازٹ", "vi": "➕ Nạp tiền"},
@@ -623,7 +618,7 @@ TEXTS = {
         "settings": {"bn": "⚙️ সেটিংস", "en": "⚙️ Settings", "ur": "⚙️ ترتیبات", "vi": "⚙️ Cài đặt"}
     },
     "insufficient": {"bn": "❌ পর্যাপ্ত ব্যালেন্স নেই!", "en": "❌ Insufficient balance!", "ur": "❌ ناکافی بیلنس!", "vi": "❌ Không đủ số dư!"},
-    "off_msg": {"bn": "❌ দুঃখিত, এটি আজ বন্ধ।", "en": "❌ Sorry, it's OFF today.", "ur": "❌ معذرت، آج یہ بند ہے۔", "vi": "❌ Xin lỗi, hôm nay nó đang TẮT."}
+    "off_msg": {"bn": "❌ দুঃখিত, এটি আজ বন্ধ।", "en": "❌ Sorry, it's OFF today.", "ur": "❌ معذرت، آج یہ বন্ধ ہے۔", "vi": "❌ Xin lỗi, hôm nay nó đang TẮT."}
 }
 
 class States(StatesGroup):
