@@ -1,0 +1,175 @@
+কোডটী দেখুন
+এখানে কাজ করতেছেনা ঃ \setrate , \dedutcbalance ,\deduct এবং অন্যান্য বাগ আছে । যেমন পেন্ডিং উইথড্র এপ্রোভ করলেও প্বন্ডিং থেকে যাচ্ছে না । কেউ উইথদ্র দিলেও রিয়েল টাইম এদ্মিনের কাছে আসতেছেনা। ডাটাবেইজ টা শক্তভাবে স্ট্রিং করুন যেনো একই ডাটাবেইজ থেকে সকল কিছু কন্ট্রোল হয়। ভাষা চারটি থাকে । ভাষা অনুসারে কারেন্সি দেখায়। এডমিনের ভাষা সবসসময় বাংলা ২ বাংলাদেশী কারেন্সি থাকবে ।
+এড করুন ঃ subcat এ ইনষ্টাগ্রাম কুকিস পাঠানোর সময় বযেনো একটা html file দেখা । যেটা এডমিন পাঠাবে। একেকদিন একেক html ফাইল থাকে । আর নির্দিষ্ট সময় থাকে । তাই যখন এডমিন html ফাইল দিবে তখন ই সাবমিট করতে বলবে। আবার শুধু এই কুকিস এর ক্ষেত্রে একটা নির্দিষ্ট সময় পর্যন্ত html ফাইল থাকবে। এডমিন যেকোনো সময় অফ করে দিবে। যখন এডমিন যখন অফ করে দিবে তখন আর ফাইল টি দেখাবেনা। তখন দেখাবে যে এখনকার মতো কাজ অফ । যেটা চার ভাষায় থাকবে ।
+অন্যান্য maincat গুলোতে ঃ
+১ঃ facebook and instagram এর সকল সাবকোড ( instagram cookis ব্যাতিত )
+এ ফম্যাট অনুযায়ী ফাইল পাঠাতে বলবে । অপরদিকে আরো একটি অপশন থাকবে যেখানে একটি অটোমেটেড html ফাইল ওপেন হবে । যেখানে ডুকলে হিডার থাকবে maincat and subcat এর নাম অনুসারে। রিয়েল টাইম থাকবে। এবং এদ্মিন যে রেইট সেট করবে সেই রেইট অনুসারে data paste করতে বলবে ।
+html ফাইলটা হবে গোগল শিটের নিয়মানুসারে। abcdef এই কলামগুলো থাকবে। কেউ google sheet থেকে কপি করে এনে paste করলে যেনো সেগুলা user এর নাম ও subcat ও তারিখ অনুসারে এডমিনের কাছে অটোমেটিক txt ফাইল ক্রিয়েট হয়ে এডমিনের কাছে ফরও্যার্ড হয় । এখানে ডিভাইন থাকবে ।। এটা । মানে কেউ গোগল শিওট থেকে abcde ডাটা পেস্ট করলে a|b|c|d আকারে txt ফাইল কেইয়রট হয়ে এডমিনের কাছে ফরও্যার্ড হয় । আর ইউজারের সকল ইনফরম্যাশন থাকে। ডাটাগুলো আসবে এপ্রোভের জন্য । এডমিন এপ্রোভ করলে সেটা এই কোডের নিয়মানুসারে ডাটাবেইজে জমা হবে ।
+maincat Coins এর ক্ষেত্রে কয়েন পাঠানোর সময় কতগুলা ইনলাইন বাটন দেখাবে সর্বোচ্চ ৫ টি। যেখানে লেখা থাকবে 1000 coins , 10000 coins , 100000 coins , 1000000 coins , আর মোর অপশন থাকবে , সেখানে দেখাবে 1 illion , 2 million , 3 million এরকম। আরেকটা অপ্সহন থাকবে যার নাম custom . মানে custom সিলেক্ট করলে সেখানে ক্লিখা থাকবে কতগুলা পাঠাবেন তা লিখুন । তাছ্যারা কয়েনের দাম সহ সবকিছু উপরে দেখাবে চারভাষায় আরো একটা ও্যার্নিং মেসেজ থাকবে যে ভুল সংখ্যা লিখবেন না । অতঃপর ওরা লিখার পর সেখানে একটা ইউজারনেইম শো করবে । যেটা এডমিন সেট করবে ডেইলি। যেমন niva username : genzraiyaan , riva username : genzraiyaan . একেকদিন একেক ইউজারনেইম থাকে সেটা সেট করবে এডমিন। যদি কোনো coins এর subcat এ এডমিন নতুন ইউজার সেট না করে তাহলে আগেরটাই থাকবে। ইউজার কয়েনের পরিমান দেও্যার পরবর্তী বলা হবে স্কিনশট দেন। ইউজার স্ক্রিনশট পাঠালে বলা হবে আপনার ইউজারনেইম দেন। তারপর সব দেও্যার পর তার দেও্যা ডিটেইলস গুলো চশো করে বলবে কনফার্ম করেন। আর কনফার্ম করলে তার ডিটেইলস সহ এডমিনের কাছে চলে যাবে ।
+অতপর এডমিন এডমিন এপ্রোভ অথবা রিজেক্ট করবে। এপ্রোভ করলে সরাসরি ডাটাবেইজে রিলিজ এর জন্য অপেক্ষা করবে। files এর ডাটাবেইজ ঃ
+approved : এডমিন যেগুলো এপ্রোভ করেছে
+rejected : এডমিন যেগুলো রিজেক্ট করেছে
+pending | এদ্মিন যেগুলো এখনো এপ্রোভ করেনাই
+totall files : সব গননা করে একসাথে দেখাবে । files এই ডাটাবেইজে এগুলোর ডানপাশে দেখাবে যে পেন্ডিং অথবা এপ্রোভ ফাইল গুলো দেখতে ক্লিক করুন। তারপর সেখানে তার ডিটেইলসগুলো অর্ডার আইডি সহ টাইম সহ দেখাবে তার সবগুলো। আবার সেখানে একটা এমন এক অপশন থাকবে যে মেম্বার পেন্ডিং , থাকবে বা রিলিজের অপেক্ষায় থাকলে এডমিনকে হুইস্পার পাঠানোর অপশন ।
+balance এ
+files এর approved files এর ব্যালেন্স যুক্ত হবে pending balance এ। যেখানে লাষ্ট ৫ টা ফাইলের অর্ডার আইডির জন্য আলাদা ইনলাইন বাটন থাকবে যেমনঃ see orders . তারপর সেখানে লাষ্ট টা অর্ডাএ আইডি থাকবে তারিখ ও ক্যাটাগরি নাম সহ।
+files এর rejected গুলো রিজেক্টেড ব্যালেন্স এ । যেখানে লাষ্ট ৫ টা অর্ডার আইডি দেখতে পাবে ;
+files এর reported গুলা থাকবে totall balance এ । এখানেও অর্ডার আইডি ও উইথড্র অপশন থাকবে যা মেইন উইথড্র তে নিয়ে যাবে ।
+উইথড্র এর ক্ষেত্রে রিকুয়েষ্ট পাঠালে প্রত্যেকবার নাম্বার চাইবে। যা ডিটেইলস সহ এডমিনের কাছে ফরও্যার্ড হবে। উইথড্র অর্ডার আইডি সম্পুর্নই আলাদা string এ হবে । যেনো files এর সাথে মিশে না যায় । বাকি সব ফিচার ঠিক থাকবে
+buy mail নামে একটা ইনলাইন বাটন থাকবে । যেটা অন্য একটা সাইটের api call করে অটমেটেড করার অপশন থাকবে । অটমেটেড করার আগ পর্যন্ত Buy mail এ ক্লিক করলে তিনটি ইনলাইন বাটন আসবে 1 . Onetime hotmail/outlook mail , trusted hotmail/outlook mail and gmail . প্রতেকটাতে ক্লিক করলে অপশন আসবে 5, 10, 20, 100 এরকম এবং একটা কাষ্টম লিখার অপশন । যেখানে যা লিখবে বা সিলেক্ট করবে তা এডমিনের কাছে এপ্রোভের জন্য চলে যাবে । এডমিন এপ্রোভ করলে সেটা রিলিজ হয়ে তাদের মেইন ব্যালেন্স থেকে টাকা কেটে নিবে । এসব মেইলের দাম ও এডমিন ডেইলি সেট করবে। ইউজার রা কেনার সময় টাকা কেটে নিবে ।
+অটোমেটেড api call @php
+$apiKey = 'YOUR_API_KEY';
+$url = 'https://www.hsmail.shop/api/v1/profile?api_key=' . $apiKey;
+url);
+curl_setopt(
+ch, CURLOPT_HTTPHEADER, [
+'Accept: application/json',
+'X-API-Key: ' . $apiKey
+]);
+ch);
+curl_close($ch);
+response, true);
+print_r($result);
+@php
+$apiKey = 'YOUR_API_KEY';
+$url = 'https://www.hsmail.shop/api/v1/products?api_key=' . $apiKey;
+url);
+curl_setopt(
+ch, CURLOPT_HTTPHEADER, [
+'Accept: application/json',
+'X-API-Key: ' . $apiKey
+]);
+ch);
+curl_close($ch);
+response, true);
+print_r($result);
+@php
+$apiKey = 'YOUR_API_KEY';
+$productId = 1;
+$url = 'https://www.hsmail.shop/api/v1/product/' . $productId . '?api_key=' . $apiKey;
+url);
+curl_setopt(
+ch, CURLOPT_HTTPHEADER, [
+'Accept: application/json',
+'X-API-Key: ' . $apiKey
+]);
+ch);
+curl_close($ch);
+response, true);
+print_r($result);
+@php
+$apiKey = 'YOUR_API_KEY';
+$url = 'https://www.hsmail.shop/api/v1/calculate-price?product_id=1&quantity=10&api_key=' . $apiKey;
+url);
+curl_setopt(
+ch, CURLOPT_HTTPHEADER, [
+'Accept: application/json',
+'X-API-Key: ' . $apiKey
+]);
+ch);
+curl_close($ch);
+response, true);
+print_r($result);
+@php
+$apiKey = 'YOUR_API_KEY';
+$url = 'https://www.hsmail.shop/api/v1/place-order?product_id=1&quantity=5&api_key=' . $apiKey;
+url);
+curl_setopt(
+ch, CURLOPT_HTTPHEADER, [
+'Accept: application/json',
+'X-API-Key: ' . $apiKey
+]);
+ch);
+curl_close($ch);
+response, true);
+print_r($result);
+@php
+$apiKey = 'YOUR_API_KEY';
+$url = 'https://www.hsmail.shop/api/v1/orders?api_key=' . $apiKey;
+url);
+curl_setopt(
+ch, CURLOPT_HTTPHEADER, [
+'Accept: application/json',
+'X-API-Key: ' . $apiKey
+]);
+ch);
+curl_close($ch);
+response, true);
+print_r($result);
+@php
+$apiKey = 'YOUR_API_KEY';
+$url = 'https://www.hsmail.shop/api/v1/stats?api_key=' . $apiKey;
+url);
+curl_setopt(
+ch, CURLOPT_HTTPHEADER, [
+'Accept: application/json',
+'X-API-Key: ' . $apiKey
+]);
+ch);
+curl_close($ch);
+response, true);
+print_r($result);
+@php
+$email = 'user@gmail.com|token';
+email);
+url);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+ch);
+curl_close($ch);
+response, true);
+print_r($result);
+$curl = curl_init();
+curl_setopt_array($curl, array(
+CURLOPT_URL => 'https://www.hsmail.shop/api/v1/public/facebook/live?uid=1000...',
+CURLOPT_RETURNTRANSFER => true,
+CURLOPT_ENCODING => '',
+CURLOPT_MAXREDIRS => 10,
+CURLOPT_TIMEOUT => 0,
+CURLOPT_FOLLOWLOCATION => true,
+CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+CURLOPT_CUSTOMREQUEST => 'GET',
+));
+curl);
+curl_close($curl);
+response, true);
+if ($result['status'] === 'live') {
+echo "User is Live!";
+}
+$curl = curl_init();
+$postData = array(
+'client_id' => 'YOUR_CLIENT_ID',
+'refresh_token' => 'YOUR_REFRESH_TOKEN',
+'client_secret' => 'YOUR_CLIENT_SECRET' // Optional
+);
+curl_setopt_array(
+postData),
+CURLOPT_HTTPHEADER => array(
+'Content-Type: application/json'
+),
+));
+curl);
+curl_close($curl);
+echo $response;
+{ "success": false, "error": "Error message description" }
+একটা ডিপোজিট অপশন থাকবে । যেখানে ডেপোজিট এর সময় এডমিনের দেও্যা নাম্বার শো করবে ।
+যেমন ঃ bkash 019xxxxxxxx
+nagad : 019xxxxxx
+rocket : 019xxxxxx
+binance : xxxxxxxxxxxxx
+এগুলো কপি এবল থকবে । আর ডিপোজিট সিস্টেম সিকিউর করার জন্য যা যা দরকার তা তা করবেন । যেমন বাইন্যান্স এর ক্ষেত্রে usd রেইট এ থাকবে । সবথেকে ভালো হয় ডিপোজিট এর ক্ষেত্রে সর্বপ্রথম সিলেক্ট করা বাংলাদেশ অথবা ইন্টাক্রবেশনাল । ডিপোজিট এর একটা অর্ডার আইডি থাকবে যেটা buy mail এবং উইথিওড্র এবং ফাইলসের থেকে আলাদা । কারন ডিপোজিট অর্ডার দিয়া টড়াক করলে যেনো পেন্ডিং ডিপোজিট , সাক্সিড ডিপোজিট ও টোটাল ব্যালেন্স দেখায় । আরেকটা ইনলাইন বাটন থাকবে যেখানেও লিখা থাকিবে earn money যার কলব্যাক ডাটা চলে যবাএ send files এ । আর নাম্বার দেখার পর ইউজার কে বলা হবে যে টাকা পাঠিয়ে স্ক্রিনশট দিন। ইউজার যে স্কনশট দিবে তা এপ্রোভ এর জন্য এডমিনের কাছে যাবে । তারপর এপ্রোভ রিজেক্ট সিস্টেম একই
+ডিপোজিট এর অর্ডার আইডি আলাদা
+ফাইলস এর অর্ডার আইডি আলাদা
+উইথড্র এর অর্ডার আইডি আলাদা
+buy mail এর অরডার আইডি আলাদা,
+track order এ যেনো আলাদা আলাদা ডাটাবেজ দেখতে পায় ।
+টোটাল ব্যালেন্স একই ।
+সবার ইউজার আইডি একই
+এপ্রোভড ব্যালেন্স , উইথড্র, ডিপোজিট আলাদা আলাদা
+পেন্ডিং এর ক্ষেত্রেও একই
+সব যায়গায় ব্যাক করার জন্য ব্যাক বাটন থাকবে
+যেসব যায়গায় টেলিগ্রাম এর লেখায় যায়গার নিচে ইনলাইন বাটন প্রয়োজন সেখানে সেখানে নিচে থাকবে । ধরুন ব্যাক , how to use , select quantity ইত্যাদি
+ডাটাবেইজ স্ট্রিং এমন ভাবে তঈরি করুন যেনো কোণো ঝামেলা না হয়
+টার্মুক্স মবাইল ফ্রেন্ডলি বানান।
+ডাটাবেইজ যেন লকড না হয়
+এডমনের জন্য মেইন মেনু না রেখে মেসাএজ কমাড আরো সুনদর শক্ত ও ডাটা পুর্ন করুন
+তিনটি এডমিন আইডি রাখলে একটাতে যেনো শুধু ফাইল গুলো আসে, আরেকটা যেনো শুধু উইথড্র গুলা আসে। আরেকটাতে যেনো বাকিসব এডমিন কয়াম
